@@ -1,57 +1,170 @@
-# Mapbox
+# 🗺️ Mapbox Static Map Generator
 
-- 99.9% Chat GPT が出力した Python スクリプト
+`mapbox.py` is a CLI tool** that uses the [Mapbox Static Images API](https://docs.mapbox.com/api/maps/static-images/) to
+**a CLI tool** that generates static map image URLs from place names or coordinates.
 
-- Mapbox API を利用して地図を生成する
+It automatically searches for latitude and longitude when a place name is specified, and allows flexible adjustment of zoom, tilt, rotation, style, image size, etc.
 
-- Chat GPT に渡したプロンプト
+--- ...
 
-```bash
-<instruction>
-あなたは地図検索&表示シミュレーターです。
-1.推定する地点の入力: 推定したい地点の名称を入力してください。例えば、「東京スカイツリー」などです。
+## 🚀 Main Features
 
-2.最も近い地点の検索: 入力された地点名に対して、最も近い地点を検索します。検索方法については、いくつかの方法があります。たとえば、OpenStreetMapを使用して地点を検索することができます。
+- Automatic acquisition of latitude and longitude from addresses and place names
+- Specify zoom, tilt, and rotation freely
+- Select map style (light / dark / outdoors / satellite / streets)
+- Change output image size (max 1280 x 1280)
+- Display API response in debug mode
 
-3.推定された緯度経度の確認: 検索された地点の緯度経度が正しいかどうかを確認します。誤った場合は、正しい緯度経度を手動で入力することができます。
-地図のスタイルを選択する: 地図のスタイルを選択してください。例えば、「light-v10」、「dark-v10」、「outdoors-v11」、「satellite-streets-v11」などがあります。
+--- ....
 
-4.地図のプレビューを生成する: 入力された緯度経度とスタイルに基づいて、Mapboxで地図を生成し、エンコードされたURLを作成します。その後、地図のプレビューを生成し、イメージリンクとソース引用を提供します。下記の形式で表示されます。
+## 🧩 Installation Instructions
 
-YOUR_ACCESS_TOKEN =“---you should put your access token here --”
-
-<output>
-![Title of Image](link of image) [Source](link of source)
-```
-
-- 初めに Chat GPT が生成したコードはエラーが出たのでエラメッセージと共にエラーが出るよ、と投げたら修正コードを提示してくれた
-
-- 修正コードもそのままでは動かず ``generate_map_preview()`` の URL 生成時に ``{latitude}`` と ``{longitude}`` の順序を手動で入れ替えたら動いた
-
-- Chat GPT すごい
-
-## Usage
-
-- コマンド実行前に ``mapbox.py`` の ``YOUR_MAPBOX_ACCESS_TOKEN`` を自分のアクセストークンで書き換える
-
-- トークンはこちら（[Mapbox - Account]([Account | Mapbox](https://account.mapbox.com/access-tokens/))）から取得
-
-- API 使用料は月間 50,000 アクセスまでは無料なので個人利用なら実質無料
+### 1. clone the repository
 
 ```bash
-$ python mapbox.py
+git clone https://github.com/<your-username>/<your-repo-name>.git
+cd <your-repo-name>
 ```
 
-## Environment
+Replace `<your-username>` and `<your-repo-name>` as appropriate.
 
-- python 3.x
+### Install dependent packages.
 
-- ``requests`` パッケージが必要
+Install the dependent package(s): ```bash
+pip install requests
+install requests
 
-- もし ``import requests`` でエラーが出たら以下のコマンドでインストールできる
+or `requirements.txt`:
 
 ```bash
-$ pip install requests
+pip install -r requirements.txt
 ```
 
-- 
+### Configure the Mapbox Access Token
+
+Obtain an Access Token from your Mapbox account and set it to an environment variable.
+
+macOS / Linux: ```bash
+```bash
+export MAPBOX_ACCESS_TOKEN="pk.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+````
+
+Windows PowerShell: ```powershell
+````powershell
+setx MAPBOX_ACCESS_TOKEN "pk.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+````
+
+---```powershell setx MAPBOX_ACCESS_TOKEN
+
+## 🧭 Usage (Summary)
+
+Basic command: ```bash
+```bash
+python mapbox.py "LOCATION".
+```
+
+Where `LOCATION` is a string of place names or addresses (e.g. `"Tokyo Tower"`).
+If you want to use latitude and longitude directly, specify `--lat` and `--lon`.
+
+--- `--lat` and `--lon` to use latitude and longitude directly.
+
+## ⚙️ Command line arguments
+
+```
+usage: mapbox.py [-h] [--lat LAT] [--lon LON]
+                 [--style {light-v10,dark-v10,outdoors-v11,satellite-streets-v11,streets-v12}]
+                 [--zoom ZOOM] [--bearing BEARING] [--pitch PITCH]
+                 [--width WIDTH] [--height HEIGHT] [--debug]
+                 location
+```
+
+- `location` : name of place or address (e.g. `Tokyo Tower`) - **REQUIRED**.
+- `--lat` / `--lon` : latitude / longitude (geocoding search is skipped if specified).
+- `--style` : map style (`light-v10`, `dark-v10`, `outdoors-v11`, `satellite-streets-v11`, `streets-v12`) - default `light-v10`.
+- `--zoom` : zoom level (0-22) - default `10`.
+- `--bearing` : rotation angle (in degrees) - default `0`.
+- `--pitch` : tilt angle (0-60) - default `0`.
+- `--width` / `--height` : output image size (px, max 1280) - default `800x600`.
+- `--debug` : enable debug output (display API responses, etc.)
+
+--- `--width` / `--height
+
+## 🧾 Execution example
+
+### Automatic search by place name (default setting)
+```bash
+python mapbox.py "Tokyo Tower"
+```
+
+Example output: ```` ``` mapbox.py
+```
+[INFO] Found: Tokyo Tower, Minato City, Tokyo, Japan (35.6586, 139.7454)
+
+Map preview URL:
+https://api.mapbox.com/styles/v1/mapbox/light-v10/static/139.7454,35.6586,10,0,0/800x600?access_token=pk.xxxxx
+````
+
+### direct coordinates.
+````bash
+python mapbox.py "My Point" --lat 35.6895 --lon 139.6917 --zoom 12 --style dark-v10
+```
+
+### Specify style, tilt, and rotation.
+```bash
+python mapbox.py "Tokyo Station" --style satellite-streets-v11 --zoom 14 --pitch 30 --bearing 15
+```
+
+### change image size
+````bash
+python mapbox.py "Kyoto" --width 1024 --height 768
+```
+
+### Check API response in debug mode
+````bash
+python mapbox.py "Osaka" --debug
+```
+
+---``bash
+
+## 🧱 Recommended repository configuration
+
+````
+mapbox-static-map/
+├── mapbox.py
+README.md
+requirements.txt
+requirements.txt
+
+
+````
+requests>=2.25.0
+```
+
+---`` requests>=2.25.0
+
+## 📌 Implementation notes
+
+- Mapbox's static image API uses `longitude,latitude` (longitude,latitude) as the coordinate order.
+- Without a token, a 401 error will occur. Be sure to set the environment variable `MAPBOX_ACCESS_TOKEN`.
+- The output is the **URL** of the static image. If you want to save the image directly to a file, consider the ability to add the `--save` option (to be added in the future).
+
+------save` option (to be added in the future).
+
+## License
+
+MIT License
+© 2025 Your Name
+
+---Your Name
+
+## 💡 Proposed Future Extension
+
+- `--save <filename>` : automatically download and save the generated map image.
+- `--marker` : option to put a pin at the specified coordinates.
+- `--html` : output `<img>` tag for blog or note
+- GUI front end (Streamlit, etc.)
+
+---Streamlit, etc.)
+
+Made with ❤️ using [Mapbox](https://www.mapbox.com/)
+
